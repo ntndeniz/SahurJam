@@ -1,0 +1,22 @@
+# Dependecies
+node_modules/
+package-lock.json
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary Files
+*.log
+tmp/
+.temp/
+
+# Puppeteer/Test artifacts
+screenshots/
+videos/

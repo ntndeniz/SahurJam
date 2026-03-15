@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramazan Bomb It - Davulcu Savaşları</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Sol HUD - Oyuncu Canları (Kalpler) ve Skorlar -->
+        <div id="hud-left" class="hidden">
+            <div class="hud-player-item hidden" id="hud-p1">
+                <div class="hud-avatar p1-avatar" style="background-image: url('assets/mavi.png');"></div>
+                <div class="hud-info">
+                    <h4 id="hud-name-p1">Davulcu</h4>
+                    <div class="hud-hearts" id="hearts-p1">
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                    </div>
+                    <div class="hud-score" id="hud-score-p1">Sevap: 0</div>
+                </div>
+            </div>
+
+            <div class="hud-player-item hidden" id="hud-p2">
+                <div class="hud-avatar p2-avatar" style="background-image: url('assets/yeşil.png');"></div>
+                <div class="hud-info">
+                    <h4 id="hud-name-p2">Oyuncu 2</h4>
+                    <div class="hud-hearts" id="hearts-p2">
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                        <span class="heart">❤️</span>
+                    </div>
+                    <div class="hud-score" id="hud-score-p2">Sevap: 0</div>
+                </div>
+            </div>
+
+            <div class="hud-enemies-container">
+                <div class="hud-player-item hidden" id="hud-e0">
+                    <div class="hud-avatar enemy-avatar" style="background-image: url('assets/kırmızı.png');"></div>
+                    <div class="hud-info">
+                        <h4 id="hud-name-e0">İbn-i Sina</h4>
+                        <div class="hud-hearts" id="hearts-e0"></div>
+                        <div class="hud-score" id="hud-score-e0">Sevap: 0</div>
+                    </div>
+                </div>
+                <div class="hud-player-item hidden" id="hud-e1">
+                    <div class="hud-avatar enemy-avatar" style="background-image: url('assets/kırmızı.png');"></div>
+                    <div class="hud-info">
+                        <h4 id="hud-name-e1">El-Harezmi</h4>
+                        <div class="hud-hearts" id="hearts-e1"></div>
+                        <div class="hud-score" id="hud-score-e1">Sevap: 0</div>
+                    </div>
+                </div>
+                <div class="hud-player-item hidden" id="hud-e2">
+                    <div class="hud-avatar enemy-avatar" style="background-image: url('assets/kırmızı.png');"></div>
+                    <div class="hud-info">
+                        <h4 id="hud-name-e2">Farabi</h4>
+                        <div class="hud-hearts" id="hearts-e2"></div>
+                        <div class="hud-score" id="hud-score-e2">Sevap: 0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <header id="ui-header">
+            <!-- İftar Süresi Kaldırıldı -->
+            <div class="ui-title">
+                <h1>RAMAZAN DAVULCUSU</h1>
+                <p>Kasa patlatarak sevap kazan, iftarı bekle!</p>
+            </div>
+        </header>
+        
+        <div id="game-main-area">
+            <div id="canvas-container">
+                <canvas id="gameCanvas" width="800" height="600"></canvas>
+                
+                <div id="overlay" class="hidden">
+                    <h2 id="overlay-title">Oyun Bitti</h2>
+                    <p id="overlay-text">Topladığın Sevap: 0</p>
+                    <div class="overlay-buttons">
+                        <button id="play-again-btn" class="game-btn">Tekrar Oyna</button>
+                        <button id="restart-btn" class="game-btn secondary-btn">Ana Menüye Dön</button>
+                    </div>
+                </div>
+                
+                <!-- Ana Menü -->
+                <div id="main-menu">
+                    <h2 class="menu-title">RAMAZAN DAVULCUSU</h2>
+                    
+                    <!-- Ekran 1: Başlangıç Butonları -->
+                    <div id="menu-screen-main" class="menu-screen">
+                        <div class="menu-buttons">
+                            <button id="btn-play-trigger" class="game-btn">OYUNA BAŞLA</button>
+                            <button id="btn-rules-trigger" class="game-btn secondary-btn">NASIL OYNANIR?</button>
+                            <button id="btn-settings-trigger" class="game-btn secondary-btn">AYARLAR</button>
+                        </div>
+                    </div>
+
+                    <!-- Ekran 2: Mod Seçimi -->
+                    <div id="menu-screen-mode" class="menu-screen hidden">
+                        <h3 class="menu-section-title">Oyun Modunu Seç</h3>
+                        <div class="menu-buttons">
+                            <button id="btn-1p" class="game-btn">1 KİŞİLİK (VS BOT)</button>
+                            <button id="btn-2p" class="game-btn">2 KİŞİLİK (KAPALAMALI)</button>
+                            <button id="btn-mode-back" class="back-link">← Geri Dön</button>
+                        </div>
+                    </div>
+
+                    <!-- Ekran 3: İsim Girişi -->
+                    <div id="menu-screen-names" class="menu-screen hidden">
+                        <h3 class="menu-section-title">Oyuncu Bilgileri</h3>
+                        <div id="name-input-container">
+                            <div class="input-group" id="input-group-p1">
+                                <label for="p1-name-input">1. Oyuncu İsmi:</label>
+                                <input type="text" id="p1-name-input" placeholder="İsmini Yaz..." maxlength="12">
+                            </div>
+                            <div class="input-group" id="input-group-p2" style="display: none;">
+                                <label for="p2-name-input">2. Oyuncu İsmi:</label>
+                                <input type="text" id="p2-name-input" placeholder="İsmini Yaz..." maxlength="12">
+                            </div>
+                            <div class="menu-buttons-row">
+                                <button id="btn-names-back" class="game-btn small-btn">GERİ</button>
+                                <button id="btn-start-game" class="game-btn start-glow">BAŞLA</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ayarlar Penceresi -->
+                    <div id="menu-screen-settings" class="menu-screen hidden">
+                        <h3 class="menu-section-title">Ayarlar</h3>
+                        <div class="settings-box">
+                            <div class="setting-item">
+                                <label for="volume-music">Menü Müziği Seviyesi</label>
+                                <input type="range" id="volume-music" min="0" max="1" step="0.1" value="0.5">
+                            </div>
+                            <div class="setting-item">
+                                <label for="volume-game-music">Oyun Müziği Seviyesi</label>
+                                <input type="range" id="volume-game-music" min="0" max="1" step="0.1" value="0.5">
+                            </div>
+                            <div class="setting-item">
+                                <label for="volume-bomb">Bomba Sesi Seviyesi</label>
+                                <input type="range" id="volume-bomb" min="0" max="1" step="0.1" value="0.7">
+                            </div>
+                            <div class="setting-item">
+                                <label for="volume-eat">Yemek (İkram) Sesi Seviyesi</label>
+                                <input type="range" id="volume-eat" min="0" max="1" step="0.1" value="0.8">
+                            </div>
+                            <div class="setting-item">
+                                <label for="theme-select">Görünüm Modu (Arkaplan)</label>
+                                <select id="theme-select" class="game-select">
+                                    <option value="day">🌙 Ramazan Gecesi (Mod 1)</option>
+                                    <option value="night">✨ Sahur Vakti (Mod 2)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="btn-settings-back" class="game-btn">GERİ DÖN</button>
+                    </div>
+
+                    <!-- Oyun Kuralları Ekranı -->
+                    <div id="menu-screen-rules" class="menu-screen hidden">
+                        <h3 class="menu-section-title">Oyun Kuralları</h3>
+                        <div class="rules-container">
+                            <div class="rule-item">
+                                <span class="rule-icon">📦</span>
+                                <p>Kutuları patlatarak içindeki ramazan ikramlarını (güçlendiricileri) topla!</p>
+                            </div>
+                            <div class="rule-item">
+                                <span class="rule-icon">💣</span>
+                                <p>Kendi bıraktığın **Ramazan Topları'na** yakalanmamaya dikkat et.</p>
+                            </div>
+                            <div class="rule-item">
+                                <span class="rule-icon">🕌</span>
+                                <p>Rakipleri eleyerek en yüksek **Sevap Puanı**'na ulaşmaya çalış.</p>
+                            </div>
+                            
+                            <h4 class="rules-subtitle">Güçlendiriciler Ne İşe Yarar?</h4>
+                            <div class="powerups-grid">
+                                <div class="pu-desc">
+                                    <img src="assets/su-Photoroom.png" alt="Su">
+                                    <span><b>Su:</b> Hareket hızını artırır.</span>
+                                </div>
+                                <div class="pu-desc">
+                                    <img src="assets/pide-Photoroom.png" alt="Pide">
+                                    <span><b>Pide:</b> Aynı anda 1 fazla **Ramazan Topu** bırakmanı sağlar.</span>
+                                </div>
+                                <div class="pu-desc">
+                                    <img src="assets/hurma-Photoroom.png" alt="Hurma">
+                                    <span><b>Hurma:</b> Patlama menzilini (gücünü) artırır.</span>
+                                </div>
+                                <div class="pu-desc">
+                                    <img src="assets/kitap-Photoroom.png" alt="Kitap">
+                                    <span><b>Kitap:</b> 100 Sevap Puanı kazandırır.</span>
+                                </div>
+                                <div class="pu-desc">
+                                    <img src="assets/Zeytin-Photoroom.png" alt="Zeytin">
+                                    <span><b>Zeytin:</b> **Ramazan Topları'nın** daha hızlı patlamasını sağlar.</span>
+                                </div>
+                            </div>
+
+                            <h4 class="rules-subtitle">Kontroller</h4>
+                            <div class="menu-controls-info-box">
+                                <div class="player-controls">
+                                    <h3>Oyuncu 1 (Mavi)</h3>
+                                    <p><b>W:</b> Yukarı, <b>S:</b> Aşağı</p>
+                                    <p><b>A:</b> Sol, <b>D:</b> Sağ</p>
+                                    <p><b>Boşluk:</b> Top Bırak</p>
+                                </div>
+                                <div class="player-controls">
+                                    <h3>Oyuncu 2 (Yeşil)</h3>
+                                    <p><b>↑:</b> Yukarı, <b>↓:</b> Aşağı</p>
+                                    <p><b>←:</b> Sol, <b>→:</b> Sağ</p>
+                                    <p><b>Enter:</b> Top Bırak</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="btn-rules-back" class="game-btn">ANLADIM</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-hint">
+            <div class="gdg-branding">
+                <img src="assets/GDG On Campus - Centered - Template adlı dosyanın kopyası.png" alt="GDG On Campus" class="gdg-logo">
+                <span class="gdg-text">Google Developer Groups on Campus Düzce</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/assets.js"></script>
+    <script src="js/powerup.js"></script>
+    <script src="js/bomb.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/enemy.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
